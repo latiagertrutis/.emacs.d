@@ -21,7 +21,8 @@
 			    (plist-get
 			     (car (auth-source-search :host "openrouter.ai" :user "gptel"))
 			     :secret))
-		      :models '(nvidia/nemotron-3-ultra-550b-a55b:free
+		      :models '(baidu/ernie-5.5-flash-preview:free
+				nvidia/nemotron-3-ultra-550b-a55b:free
 				openai/gpt-6-luna
 				deepseek/deepseek-v4-flash-0731
 				xiaomi/mimo-v2.6-pro

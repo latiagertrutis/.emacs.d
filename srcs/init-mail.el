@@ -134,6 +134,9 @@ madvise.dev
 #+END_EXPORT"
 	message-signature #'my/mu4e-insert-signature)
   :config
+  ;; Important, do not autosave so drafts are not generated for every sent message
+  (add-hook 'mu4e-compose-mode-hook #'(lambda () (auto-save-mode -1)))
+
   (defface my/mu4e-thread-root-face
     '((t :inherit default :foreground "#eceff4" :background "#252A33"
          :extend t :underline nil :box nil))
