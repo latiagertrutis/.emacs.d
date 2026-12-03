@@ -288,6 +288,12 @@ This command does not push text to `kill-ring'."
 (use-package indent-bars
   :hook ((rust-mode . indent-bars-mode)))
 
+(use-package perspective
+  :custom
+  (persp-mode-prefix-key (kbd "C-c M-p"))
+  :init
+  (persp-mode))
+
 (provide 'init-utils)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; init-utils.el ends here
