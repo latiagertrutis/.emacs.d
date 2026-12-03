@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Filename: init-lisp.el
 ;; Description: 

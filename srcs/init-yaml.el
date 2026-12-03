@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Filename: init-yaml.el
 ;; Description: 

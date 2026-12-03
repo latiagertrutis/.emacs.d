@@ -1,3 +1,5 @@
+;; -*- lexical-binding: t; -*-
+
 (defun my-nushell-mode-format ()
   (interactive)
   ;; Call shell-command-to-string to discard output

@@ -1,3 +1,5 @@
+;; -*- lexical-binding: t; -*-
+
 (defconst gptel-roam-files
   `(,(expand-file-name "20261103180248-gptel.org" org-roam-directory)))
 

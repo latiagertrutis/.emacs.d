@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Filename: init-search.el
 ;; Description: 

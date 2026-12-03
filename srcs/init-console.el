@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Filename: init-console.el
 ;; Description: 
@@ -6,8 +7,6 @@
 ;; Created: mié ago 10 17:17:10 2022 (+0200)
 ;; Last-Updated: Fri May  1 13:52:00 2026 (+0200)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-;; -*- lexical-binding: t; -*-
 
 (use-package vterm  
   :bind (:map vterm-mode-map

@@ -1,3 +1,5 @@
+;; -*- lexical-binding: t; -*-
+
 (use-package oauth2)
 
 (use-package calfw)

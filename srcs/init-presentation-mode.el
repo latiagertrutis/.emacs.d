@@ -1,3 +1,5 @@
+;; -*- lexical-binding: t; -*-
+
 (defun my/start-presentation ()
   (setq-local visual-fill-column-width 110
 	      visual-fill-column-center-text t)
