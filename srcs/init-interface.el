@@ -41,9 +41,6 @@
                    (abbreviate-file-name (buffer-file-name))
                  "%b"))))
 
-;; Save session
-(desktop-save-mode 1)
-
 (setq-default user-full-name "Mateo Rodriguez Ripolles (teorodrip@posteo.net)")
 
 (global-hl-line-mode +1)

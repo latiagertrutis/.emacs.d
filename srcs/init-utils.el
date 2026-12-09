@@ -289,11 +289,20 @@ This command does not push text to `kill-ring'."
 (use-package indent-bars
   :hook ((rust-mode . indent-bars-mode)))
 
+(defun my/persp-default-load ()
+  (interactive)
+  (unless (getenv "EMACS_DO_NOT_LOAD_PERSP")
+    (persp-mode)
+    (persp-state-load persp-state-default-file)))
+
 (use-package perspective
   :custom
   (persp-mode-prefix-key (kbd "C-c M-p"))
-  :init
-  (persp-mode))
+  :config
+  (setopt persp-state-default-file (expand-file-name (format "%s/persp-desktop.data" user-emacs-directory)))
+  :hook
+  (kill-emacs . persp-state-save)
+  (after-init . my/persp-default-load))
 
 (provide 'init-utils)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
