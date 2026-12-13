@@ -23,7 +23,7 @@
 			    (plist-get
 			     (car (auth-source-search :host "openrouter.ai" :user "gptel"))
 			     :secret))
-		      :models '(baidu/ernie-5.5-flash-preview:free
+		      :models '(meta/muse-ember-1.1:free
 				nvidia/nemotron-3-ultra-550b-a55b:free
 				openai/gpt-6-luna
 				deepseek/deepseek-v4-flash-0731
