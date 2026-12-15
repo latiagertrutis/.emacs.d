@@ -159,6 +159,10 @@ madvise.dev
     '((t :foreground "#b48ead" :weight bold))
     "Nord purple indentation marker for a thread reply."
     :group 'mu4e-faces)
+  (defface my/mu4e-thread-newest-face
+    '((t :foreground "#b48ead"))
+    "Nord purple for the most recent message of a thread."
+    :group 'mu4e-faces)
 
   ;; mu4e enables this underline on the selected header by default.
   (set-face-attribute 'mu4e-header-highlight-face nil :underline nil :box nil)
@@ -221,6 +225,27 @@ three dots for truncated text (fewer only in extremely narrow windows)."
                text limit 0 nil (substring "..." 0 (min 3 limit)))
               (propertize " " 'display `(space :align-to ,end)))))
 
+  (defvar-local my/mu4e-thread-newest nil
+    "Hash set with the docid of the newest message of each thread.")
+
+  (defun my/mu4e-thread-prefix (thread)
+    "Return the tree prefix (one step per reply level) for THREAD meta.
+mu4e derives each prefix from the rows rendered before it, so it is only
+correct during the initial sequential render; cache it in THREAD so
+later re-renders (resizes, flag updates) reuse it."
+    (or (plist-get thread :my/prefix)
+        (let* ((mu4e-use-fancy-chars t)
+               (mu4e-headers-thread-child-prefix       '(nil . "├ "))
+               (mu4e-headers-thread-first-child-prefix '(nil . "├ "))
+               (mu4e-headers-thread-last-child-prefix  '(nil . "└ "))
+               (mu4e-headers-thread-connection-prefix  '(nil . "│ "))
+               (mu4e-headers-thread-blank-prefix       '(nil . "  "))
+               (prefix (propertize (or (mu4e~headers-thread-prefix thread) "")
+                                   'face 'my/mu4e-thread-child-marker-face)))
+          (when thread
+            (plist-put thread :my/prefix prefix))
+          prefix)))
+
   (defun my/mu4e-headers-row (msg)
     "Format MSG as an aligned sender, subject and date row."
     (let* ((thread (mu4e-message-field msg :meta))
@@ -228,7 +253,11 @@ three dots for truncated text (fewer only in extremely narrow windows)."
            (root (and (not child) (plist-get thread :has-child)))
            (flags (mu4e-message-field msg :flags))
            (unread (or (memq 'unread flags) (memq 'new flags)))
-           (face (append (and unread '(my/mu4e-unread-face))
+           (newest (and my/mu4e-thread-newest
+                        (gethash (mu4e-message-field msg :docid)
+                                 my/mu4e-thread-newest)))
+           (face (append (and newest '(my/mu4e-thread-newest-face))
+                         (and unread '(my/mu4e-unread-face))
                          (list (cond (child 'my/mu4e-thread-child-face)
                                      (root 'my/mu4e-thread-root-face)
                                      (t 'default)))))
@@ -258,9 +287,7 @@ three dots for truncated text (fewer only in extremely narrow windows)."
                       " " (my/mu4e-header-contact msg))
               sender-width (+ mu4e--mark-fringe-len sender-width))
              (my/mu4e-header-column
-              (concat (if child
-                          (propertize "│ " 'face 'my/mu4e-thread-child-marker-face)
-                        "  ")
+              (concat (my/mu4e-thread-prefix thread)
                       (if (string-empty-p subject) "(no subject)" subject))
               subject-width (+ mu4e--mark-fringe-len available))
              (truncate-string-to-width (mu4e~headers-human-date msg) date-width))))
@@ -292,6 +319,52 @@ three dots for truncated text (fewer only in extremely narrow windows)."
            (when (mu4e~headers-thread-root-p msg)
              (my/mu4e-update-thread-marker-at-point)))))))
 
+  (defun my/mu4e-redraw-row (msg)
+    "Re-render MSG's row at point without losing marks and folds."
+    (when-let* ((start (text-property-any
+                        (line-beginning-position) (line-end-position)
+                        'my/mu4e-header t)))
+      (let ((length (- (line-end-position) start)))
+        (goto-char start)
+        ;; Insert first so overlays spanning the row retain their bounds.
+        ;; Leave the docid cookie, mark area and newline untouched.
+        (with-silent-modifications
+          (insert (propertize (mu4e~headers-apply-flags
+                               msg (my/mu4e-headers-row msg))
+                              'msg msg 'docid (plist-get msg :docid)))
+          (delete-region (point) (+ (point) length))))))
+
+  (defun my/mu4e-newest-in-threads ()
+    "Return a hash set with the newest docid of every multi-message thread."
+    (let ((newest (make-hash-table)) best best-date (count 0))
+      (mu4e-headers-for-each
+       (lambda (msg)
+         (let ((date (or (mu4e-message-field msg :date) 0)))
+           ;; Rows arrive in thread order; a level-0 row or root opens a thread.
+           (when (or (zerop (or (plist-get (mu4e-message-field msg :meta) :level) 0))
+                     (mu4e~headers-thread-root-p msg))
+             (when (> count 1) (puthash best t newest))
+             (setq count 0 best nil))
+           (setq count (1+ count))
+           (when (or (null best) (not (time-less-p date best-date)))
+             (setq best (mu4e-message-field msg :docid) best-date date)))))
+      (when (> count 1) (puthash best t newest))
+      newest))
+
+  (defun my/mu4e-refresh-headers (&rest _args)
+    "Recolor the newest message of each thread and sync the fold arrows."
+    (when-let* ((buffer (mu4e-get-headers-buffer)))
+      (with-current-buffer buffer
+        (let ((old my/mu4e-thread-newest))
+          (setq my/mu4e-thread-newest (my/mu4e-newest-in-threads))
+          (mu4e-headers-for-each
+           (lambda (msg)
+             (let ((docid (mu4e-message-field msg :docid)))
+               (unless (eq (and old (gethash docid old))
+                           (gethash docid my/mu4e-thread-newest))
+                 (my/mu4e-redraw-row msg))))))
+        (my/mu4e-update-all-thread-markers))))
+
   (defun my/mu4e-resize-headers (&optional _window)
     "Reflow existing rows without searching again or losing marks and folds."
     (let* ((windows (get-buffer-window-list (current-buffer) nil t))
@@ -302,20 +375,7 @@ three dots for truncated text (fewer only in extremely narrow windows)."
       (unless (= width my/mu4e-header-width)
         (setq my/mu4e-header-width width)
         (let ((column (current-column)))
-          (with-silent-modifications
-            (mu4e-headers-for-each
-             (lambda (msg)
-               (when-let* ((start (text-property-any
-                                   (line-beginning-position) (line-end-position)
-                                   'my/mu4e-header t)))
-                 (let ((length (- (line-end-position) start)))
-                   (goto-char start)
-                   ;; Insert first so overlays spanning the row retain their bounds.
-                   ;; Leave the docid cookie, mark area and newline untouched.
-                   (insert (propertize (mu4e~headers-apply-flags
-                                        msg (my/mu4e-headers-row msg))
-                                       'msg msg 'docid (plist-get msg :docid)))
-                   (delete-region (point) (+ (point) length)))))))
+          (mu4e-headers-for-each #'my/mu4e-redraw-row)
           (move-to-column column))
         (my/mu4e-update-all-thread-markers))))
 
@@ -337,8 +397,8 @@ three dots for truncated text (fewer only in extremely narrow windows)."
   (dolist (function '(mu4e-thread-fold mu4e-thread-unfold))
     (advice-add function :after #'my/mu4e-update-thread-marker-at-point))
   (advice-add 'mu4e-thread-unfold-all :after #'my/mu4e-update-all-thread-markers)
-  (add-hook 'mu4e-headers-found-hook #'my/mu4e-update-all-thread-markers)
-  (add-hook 'mu4e-message-changed-hook #'my/mu4e-update-all-thread-markers))
+  (add-hook 'mu4e-headers-found-hook #'my/mu4e-refresh-headers)
+  (add-hook 'mu4e-message-changed-hook #'my/mu4e-refresh-headers))
 
 
 (use-package mu4e-dashboard
