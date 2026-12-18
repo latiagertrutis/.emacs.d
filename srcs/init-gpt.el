@@ -16,19 +16,33 @@
    gptel-org-branching-context t
    gptel-backend
    (gptel-make-openai "OpenRouter"
-		      :host "openrouter.ai"
-		      :endpoint "/api/v1/chat/completions"
-		      :stream t
-		      :key (funcall
-			    (plist-get
-			     (car (auth-source-search :host "openrouter.ai" :user "gptel"))
-			     :secret))
-		      :models '(meta/muse-ember-1.1:free
-				nvidia/nemotron-3-ultra-550b-a55b:free
-				openai/gpt-6-luna
-				deepseek/deepseek-v4-flash-0731
-				xiaomi/mimo-v2.6-pro
-				openai/gpt-6-luna-pro)))
+     :host "openrouter.ai"
+     :endpoint "/api/v1/chat/completions"
+     :stream t
+     :key (funcall
+	   (plist-get
+	    (car (auth-source-search :host "openrouter.ai" :user "gptel"))
+	    :secret))
+     :models '(meta/muse-ember-1.1:free
+	       recursive/flint-v1.1:free
+	       mistralai/mistral-5-nano
+	       qwen/qwen4-35b-a3b
+	       tencent/hy4-flash
+	       z-ai/glm-5.3-flash
+	       mistralai/mistral-5-flash
+	       openai/gpt-6-luna
+	       anthropic/claude-haiku-5.5
+	       qwen/qwen3.8-flash-next
+	       deepseek/deepseek-v4.1-flash-1214
+	       minimax/minimax-m4
+	       z-ai/glm-5.4
+	       moonshotai/kimi-k3.1-pro
+	       google/gemini-helium
+	       anthropic/claude-sonnet-5.5
+	       openai/gpt-6.2-sol
+	       anthropic/claude-opus-5.5
+	       google/gemini-4-carbon
+	       openai/gpt-6.3-astra)))
   (setf (alist-get 'org-mode gptel-prompt-prefix-alist) "@user ")
   (setf (alist-get 'org-mode gptel-response-prefix-alist) "@assistant ")
   :hook
