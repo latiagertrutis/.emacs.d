@@ -98,6 +98,18 @@ Version 2017-09-01"
          (message "File path copied: [%s]" $fpath)
          $fpath )))))
 
+(defun copy-file-path-relative-to-project ()
+  (interactive)
+  (let* (($fpath
+          (if (buffer-file-name)
+              (buffer-file-name)
+            (expand-file-name default-directory)))
+	 ($fpath-relative (file-relative-name $fpath (project-root (project-current)))))
+    (kill-new
+     (progn
+       (message "File path copied: [%s]" $fpath-relative)
+       $fpath-relative))))
+
 ;;----------------------------------------------------------------------------
 ;; Copy base file name of current buffer
 ;;----------------------------------------------------------------------------
@@ -303,6 +315,14 @@ This command does not push text to `kill-ring'."
   :hook
   (kill-emacs . persp-state-save)
   (after-init . my/persp-default-load))
+
+(use-package ghostel
+  :ensure t
+  :config
+  (setq ghostel-shell "/usr/bin/nu")
+  :bind
+  (("C-c x g" . ghostel-new)
+   ("C-c x b" . ghostel-list-buffers)))
 
 (provide 'init-utils)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
